@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ficha de proyecto</title>
+  <style>
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #eef1f5;
+      margin: 0;
+      padding: 40px 16px;
+      color: #222;
+    }
+    .tarjeta {
+      max-width: 560px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 12px;
+      padding: 28px 32px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    }
+    h1 { margin-top: 0; color: #1f4e79; }
+    .alias { color: #666; margin-top: -8px; }
+    .etiqueta { font-weight: bold; margin-bottom: 6px; }
+    ul { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; }
+    li {
+      background: #1f4e79;
+      color: #fff;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 14px;
+    }
+    .fuente { font-size: 13px; color: #888; margin-top: 24px; word-break: break-all; }
+    .error { color: #b00020; }
+  </style>
+</head>
+<body>
+  <div class="tarjeta" id="tarjeta">
+    <p>Cargando datos del servicio web...</p>
+  </div>
+
+  <script>
+    // URL del servicio web (el archivo JSON publicado en GitHub Pages).
+    const URL_SERVICIO = "ficha.json";
+
+    const tarjeta = document.getElementById("tarjeta");
+
+    // Petición GET al servicio web
+    fetch(URL_SERVICIO)
+      .then(respuesta => {
+        if (!respuesta.ok) {
+          throw new Error("Error HTTP " + respuesta.status);
+        }
+        return respuesta.json();
+      })
+      .then(datos => {
+        tarjeta.innerHTML = `
+          <h1></h1>
+          <p class="alias"></p>
+          <p class="etiqueta">Descripción</p>
+          <p id="descripcion"></p>
+          <p class="etiqueta">Tecnologías utilizadas</p>
+          <ul id="tecnologias"></ul>
+          <p class="fuente">Datos obtenidos de: <a id="fuente"></a></p>
+        `;
+        tarjeta.querySelector("h1").textContent = datos.proyecto;
+        tarjeta.querySelector(".alias").textContent = "por " + datos.alias;
+        document.getElementById("descripcion").textContent = datos.descripcion;
+
+        const lista = document.getElementById("tecnologias");
+        datos.tecnologias.forEach(tec => {
+          const li = document.createElement("li");
+          li.textContent = tec;
+          lista.appendChild(li);
+        });
+
+        const fuente = document.getElementById("fuente");
+        const urlCompleta = new URL(URL_SERVICIO, window.location.href).href;
+        fuente.href = urlCompleta;
+        fuente.textContent = urlCompleta;
+      })
+      .catch(error => {
+        tarjeta.innerHTML = '<p class="error">No se pudo cargar la ficha: ' + error.message + '</p>';
+      });
+  </script>
+</body>
+</html>
